@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Last Lamp — a point and click game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; padding: 0; background: #14101e; height: 100%; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #wrap { width: min(1280px, 100vw); }
+  canvas { display: block; width: 100%; height: auto; background: #2a1c10; }
+  #help { color: #9a8a6a; font: 13px Georgia, serif; text-align: center; padding: 6px 0; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="720"></canvas>
+  <div id="help">Click to walk &amp; act &middot; click an inventory item, then click where to use it &middot; Bram and Pip remember what you do</div>
+</div>
+<script src="src/state.js"></script>
+<script src="src/dialogue.js"></script>
+<script src="src/scene.js"></script>
+<script src="src/characters.js"></script>
+<script src="src/inventory.js"></script>
+<script src="src/puzzles.js"></script>
+<script src="src/cursor.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
