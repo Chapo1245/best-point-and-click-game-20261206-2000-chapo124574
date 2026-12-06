@@ -1,134 +1,94 @@
-// dialogue.js — one job: every line anyone says, and the dialogue box that
-// shows it. Lines change with what the player has already done: Bram and Pip
-// both remember earlier deeds (see bramLine / pipLine).
-const Dialogue = {
-  // --- Bram: remembers talks, door, lamp, logbook, ending -----------------
-  bramLine() {
-    const s = GameState;
-    s.bramTalks += 1;
-    if (s.won) return "The ship is safe, Mira. Your grandmother would be proud of this light.";
-    if (s.lampLit) return "Look at her burn! Forty years I kept that lamp — tonight it is yours, Mira.";
-    if (s.doorUnlocked && s.logbookRead) return "You read the log, then. 'Keep the light.' Your grandmother wrote that the night she saved the Maribel.";
-    if (s.doorUnlocked) return "Door's open, good. The lamp still needs oil — and oil is no good without a flame.";
-    if (s.bramTalks === 1) return "The lamp's gone dark, Mira — the ships can't see us tonight.";
-    return "Three things, child: the door, the oil, the flame. In that order, like your grandmother taught.";
-  },
-  // --- Pip the cat: remembers being fed -----------------------------------
-  pipLine() {
-    const s = GameState;
-    if (s.catFed) return "Pip purrs, tail curled around your boot. She will follow you anywhere now.";
-    return "Pip meows, thin and hungry. She has not eaten since the storm began.";
-  },
-  // --- examine lines for each hotspot --------------------------------------
-  examine: {
-    lamp() {
-      if (GameState.lampLit) return "The brass lamp burns steady and gold. Its light reaches the far water now.";
-      if (GameState.lampFilled) return "The lamp is full of oil. It only needs a flame — click it to light it.";
-      return "The brass lamp is cold and empty. It needs oil before it can burn.";
-    },
-    drawer() {
-      if (GameState.mirrorTaken) return "The drawer hangs open, empty now. Only dust and a bent nail remain.";
-      return "Inside the drawer: a signal mirror, wrapped in cloth — and dried fish for Pip.";
-    },
-    door() {
-      if (GameState.doorUnlocked) return "The lamp-room door stands open. Cold air and the smell of rain come down the stairs.";
-      return "Locked. The lamp-room key should fit — if I still have it.";
-    },
-    window() {
-      if (GameState.shipSignaled) return "Three flashes answer from the dark. The ship has seen us. She is turning home.";
-      if (GameState.lampLit) return "The sea is black, but our beam cuts it now. Somewhere out there, a ship waits for our light.";
-      return "The sea is black tonight. Somewhere out there, a ship waits for a light that is not burning.";
-    },
-    bookshelf() {
-      GameState.logbookRead = true;
-      if (GameState.lampLit) return "The keeper's log, open at tonight's page: 'Storm coming. Keep the light. — B.' You kept it.";
-      return "The keeper's log, open at tonight's page: 'Storm coming. Keep the light. — B.'";
-    },
-    fireplace() {
-      return "The fire is low but alive. It warms the room — and Bram's old bones.";
-    },
-  },
-  // --- using an item on a target: the 8 scripted inventory combos ---------
-  // key format "item:target". Every entry is a real, distinct response.
-  combos: {
-    'key:door':   { text: "The key turns with a rusty click. The lamp-room door swings open!", puzzle: 1 },
-    'oil:lamp':   { text: "You pour the oil in, slow and steady. The lamp is full — now it needs a flame.", puzzle: 2 },
-    'mirror:window': { text: "You catch the lamp's beam in the mirror and flash it seaward — once, twice, three times.", puzzle: 3 },
-    'fish:cat':   { text: "Pip snatches the dried fish and eats it in three gulps. She will not forget this.", memory: 'catFed' },
-    'key:drawer': { text: "The drawer isn't locked. It slides open on its own — no key needed." },
-    'oil:fireplace': { text: "The fire is fine as it is. Save the oil — the lamp is thirstier than the hearth." },
-    'mirror:bram': { text: "Bram squints at his own face in the mirror. 'Still handsome,' he lies, and winks." },
-    'fish:bram':  { text: "'For me? No, child — give it to Pip. She is hungrier than I am, and she knows it.'", },
-  },
-  genericUse: "That doesn't work here. Try something the story would try.",
-  genericTalk: "Nothing more to say right now.",
+// dialogue.js — every spoken line in the game, and the typewriter that
+// reveals them. Bram's lines change as the player acts: he remembers.
 
-  // show a line in the dialogue box (speaker + full text)
-  say(speaker, text) {
-    GameState.dialogue = { speaker, text };
-    GameState.dialogueShown = true;
-    Dialogue.typewriter = 0;
-  },
-  // typewriter progress (chars shown); click completes instantly
-  typewriter: 0,
-  shownText() {
-    const full = GameState.dialogue.text;
-    const n = Math.min(Dialogue.typewriter, full.length);
-    return full.slice(0, n);
-  },
-  // advance the typewriter; returns true when the line is complete
-  tickTypewriter() {
-    const full = GameState.dialogue.text;
-    if (Dialogue.typewriter < full.length) { Dialogue.typewriter += 1; return false; }
-    return true;
-  },
-  completeLine() { Dialogue.typewriter = GameState.dialogue.text.length; },
-  lineComplete() { return Dialogue.typewriter >= GameState.dialogue.text.length; },
+export const BRAM_LINES = [
+  'The lamp’s gone dark, Mira — the ships can’t see us tonight.',
+  'Pip hasn’t eaten since the lamp went out. You have a kind heart, Mira.',
+  'Your grandmother fed this same cat, you know. Pip remembers her.',
+  'You read the log, then. ‘Keep the light.’ Your grandmother wrote that the night she saved the Maribel.',
+  'The lamp-room at last. Your grandmother climbed those stairs every night.',
+  'The light is back, Mira. The ship turns home — Gull Rock is safe tonight.',
+];
+
+export const MIRA_LINES = {
+  intro: 'The lamp-room door is locked, the lamp is dry, and a ship waits out there.',
+  lampDry: 'The lamp is dry as bone. It needs oil before it will burn.',
+  lampLit: 'The wick catches! The lamp burns gold — its beam sweeps the black sea.',
+  doorLocked: 'Locked. The brass key should open it.',
+  doorOpen: 'The door swings open. Cold air, and stairs climbing into the dark.',
+  drawerFish: 'Inside the drawer: a dried fish, wrapped in cloth. Pip would love this.',
+  drawerEmpty: 'The drawer is empty now. Just dust and one bent nail.',
+  shelfMirror: 'Behind the logbook: a signal mirror, polished bright.',
+  shelfAgain: 'The logbook stays open where you left it. ‘Keep the light.’',
+  windowDark: 'The sea is black tonight. Somewhere out there, a ship waits for our light.',
+  windowLit: 'There she is — the Maribel, holding off the rocks, waiting for the signal.',
+  fireplace: 'The fire pops and sighs. It has kept this room warm for fifty years.',
+  pipHungry: 'Pip purrs, hopeful. That fish won’t last long.',
+  pipFed: 'Pip is fed and purring. Bram is proud.',
+  self: 'Me? I’m Mira, keeper of Gull Rock light. Tonight, the light is mine to save.',
 };
 
-// drawDialogueBox — the bottom dialogue band (y 560..640 on a 1280x720 canvas)
-function drawDialogueBox(ctx) {
-  if (!GameState.dialogueShown) return;
-  const d = GameState.dialogue;
-  ctx.save();
-  ctx.fillStyle = 'rgba(12, 10, 24, 0.88)';
-  roundRect(ctx, 24, 556, 1232, 88, 12);
-  ctx.fill();
-  ctx.strokeStyle = '#d8a24a';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.fillStyle = '#ffd98a';
-  ctx.font = 'bold 20px Georgia, serif';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(d.speaker + ':', 48, 584);
-  ctx.fillStyle = '#f5ead2';
-  ctx.font = '20px Georgia, serif';
-  wrapText(ctx, Dialogue.shownText(), 48, 612, 1184, 26);
-  ctx.restore();
+export const COMBO_LINES = {
+  'fish:cat': { speaker: 'Mira', text: 'Here, Pip. Eat up — you’ve earned it, little keeper.' },
+  'fish:bram': { speaker: 'Bram', text: 'Ah, dried fish. Your grandmother always saved the best piece for Pip.' },
+  'key:drawer': { speaker: 'Mira', text: 'The drawer never needed a key. It was never locked — only stuck.' },
+  'oil:fireplace': { speaker: 'Mira', text: 'I warm the oil by the fire first. Cold oil burns slow and smoky.' },
+  'mirror:bram': { speaker: 'Bram', text: 'That mirror flashed the Maribel home once before — in your grandmother’s hands.' },
+  'key:door': { speaker: 'Mira', text: 'The key turns. The lamp-room door swings open.' },
+  'oil:lamp': { speaker: 'Mira', text: 'Oil glugs into the lamp. Full to the brim, ready to burn.' },
+  'mirror:window': { speaker: 'Mira', text: 'I catch the beam in the mirror and flash it at the ship. Three flashes — we are here!' },
+};
+
+export const GENERIC_LINES = {
+  wrongItem: 'That doesn’t work here. Some things only fit where the story puts them.',
+  alreadyDone: 'That’s done already. The story has moved on from it.',
+};
+
+// Bram's current memory stage: the highest milestone the player has reached.
+export function bramStageFor(state) {
+  if (state.won) return 5;
+  if (state.doorOpen) return 4;
+  if (state.mirrorFound) return 3;
+  if (state.combosDone.includes('fish:bram')) return 2;
+  if (state.pipFed) return 1;
+  return 0;
 }
 
-function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
-  const words = text.split(' ');
-  let line = '';
-  let yy = y;
-  for (const w of words) {
-    const test = line ? line + ' ' + w : w;
-    if (ctx.measureText(test).width > maxWidth && line) {
-      ctx.fillText(line, x, yy);
-      line = w;
-      yy += lineHeight;
-    } else line = test;
+export function bramLine(state) {
+  return BRAM_LINES[bramStageFor(state)];
+}
+
+// A tiny typewriter: text reveals a few characters per frame, and a click
+// finishes it at once. The dialogue box never waits on anything else.
+export function createTyper() {
+  return { full: '', shown: '', speaker: '', active: false };
+}
+
+export function startTyping(typer, speaker, text) {
+  typer.speaker = speaker;
+  typer.full = text;
+  typer.shown = '';
+  typer.active = true;
+}
+
+export function advanceTyper(typer) {
+  if (!typer.active) return;
+  if (typer.full.length === 0) {
+    typer.active = false;
+    return;
   }
-  ctx.fillText(line, x, yy);
+  if (typer.shown.length < typer.full.length) {
+    typer.shown = typer.full.slice(0, typer.shown.length + 2);
+    if (typer.shown.length >= typer.full.length) {
+      typer.shown = typer.full;
+      typer.active = false;
+    }
+  }
 }
 
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
+export function finishTyping(typer) {
+  if (!typer.active) return false;
+  typer.shown = typer.full;
+  typer.active = false;
+  return true;
 }
