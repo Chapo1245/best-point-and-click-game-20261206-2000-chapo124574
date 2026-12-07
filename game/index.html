@@ -2,28 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>The Clockmaker's Missing Hour — a point and click game</title>
+<title>The Cartographer's Last Map</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  html, body { margin: 0; padding: 0; background: #0a0f28; overflow: hidden; }
-  #game { display: block; width: 1280px; height: 720px; }
-  #tooltip {
-    display: none; position: fixed; z-index: 10; pointer-events: none;
-    background: rgba(12, 16, 38, 0.92); color: #f2c14e;
-    font: bold 14px Georgia, serif; padding: 5px 10px; border-radius: 6px;
-    border: 1px solid #c9a227; white-space: nowrap;
-  }
+  html, body { margin: 0; padding: 0; background: #0a1e26; height: 100%; overflow: hidden; }
+  #wrap { position: relative; width: 1280px; height: 720px; margin: 0 auto; }
+  canvas { display: block; width: 1280px; height: 720px; background: #0e2a33; }
 </style>
 </head>
 <body>
-<canvas id="game" width="1280" height="720"></canvas>
-<div id="tooltip"></div>
-<script src="state.js"></script>
-<script src="dialogue.js"></script>
-<script src="inventory.js"></script>
-<script src="scene.js"></script>
-<script src="clock.js"></script>
-<script src="people.js"></script>
-<script src="puzzles.js"></script>
-<script src="main.js"></script>
+<div id="wrap"><canvas id="game" width="1280" height="720"></canvas></div>
+<script src="src/story.js"></script>
+<script src="src/scene.js"></script>
+<script src="src/engine.js"></script>
+<script src="src/main.js"></script>
 </body>
 </html>
