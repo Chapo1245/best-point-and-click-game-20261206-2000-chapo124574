@@ -14,7 +14,7 @@ const ITEMS = {
 
 // Hotspots: id, label, x, y, r (hit circle), kind ('look' | 'take' | 'talk' | 'use').
 const HOTSPOTS = [
-  { id: 'map',     label: 'Wall map',        x: 325, y: 255, r: 150, kind: 'use' },
+  { id: 'map',     label: 'Wall map',        x: 325, y: 255, r: 150, kind: 'use', labelDy: 361 },
   { id: 'window',  label: 'Round window',    x: 1050, y: 150, r: 95,  kind: 'use' },
   { id: 'desk',    label: 'Writing desk',    x: 760, y: 480, r: 95,  kind: 'use' },
   { id: 'shelf',   label: 'Instrument shelf',x: 1090, y: 360, r: 90,  kind: 'use' },

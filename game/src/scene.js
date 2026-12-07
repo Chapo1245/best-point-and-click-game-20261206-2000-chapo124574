@@ -325,17 +325,18 @@ function drawScene(ctx, state, t) {
     ctx.fillStyle = sel ? '#ffe066' : '#f4ead0'; ctx.font = '13px Georgia';
     ctx.textAlign = 'center'; ctx.fillText(ITEMS[id].name, x, y + 36); ctx.textAlign = 'left';
   });
-  // Dialogue bar.
+  // Dialogue bar — top panel, clear of the characters, cat, chest and desk,
+  // so the whole room stays visible while a line is on screen.
   if (state.dialogue) {
     const d = state.dialogue;
-    ctx.fillStyle = 'rgba(10,24,32,0.92)'; rr(ctx, 60, 452, 1160, 128, 12); ctx.fill();
-    ctx.strokeStyle = '#c9a227'; ctx.lineWidth = 2; rr(ctx, 60, 452, 1160, 128, 12); ctx.stroke();
-    ctx.fillStyle = '#ffe066'; ctx.font = 'bold 17px Georgia';
-    ctx.fillText(d.speaker, 84, 482);
-    ctx.fillStyle = '#f4ead0'; ctx.font = '19px Georgia';
-    wrapText(ctx, d.shown, 84, 512, 1112, 26);
-    ctx.fillStyle = '#9fb8c4'; ctx.font = 'italic 14px Georgia';
-    ctx.fillText('click to continue', 1080, 566);
+    ctx.fillStyle = 'rgba(10,24,32,0.92)'; rr(ctx, 60, 8, 880, 96, 12); ctx.fill();
+    ctx.strokeStyle = '#c9a227'; ctx.lineWidth = 2; rr(ctx, 60, 8, 880, 96, 12); ctx.stroke();
+    ctx.fillStyle = '#ffe066'; ctx.font = 'bold 16px Georgia';
+    ctx.fillText(d.speaker, 84, 32);
+    ctx.fillStyle = '#9fb8c4'; ctx.font = 'italic 13px Georgia';
+    ctx.textAlign = 'right'; ctx.fillText('click to continue', 916, 32); ctx.textAlign = 'left';
+    ctx.fillStyle = '#f4ead0'; ctx.font = '17px Georgia';
+    wrapText(ctx, d.shown, 84, 58, 832, 24);
   }
   // Win overlay.
   if (state.won) {
