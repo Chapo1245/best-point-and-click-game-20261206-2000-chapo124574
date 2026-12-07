@@ -1,1 +1,1 @@
-{"description":"The Last Lamp — a point and click game for make.fun best-point-and-click-game-20261206-2000","name":"the-last-lamp","private":true,"type":"module","version":"1.0.0"}
+{"description":"The Clockmaker's Missing Hour — a point-and-click adventure: wind the tower clock, oil its gears, ring the bell, find the missing hour.","license":"MIT","name":"best-point-and-click-game-20261206-2000-chapo124574","private":true,"scripts":{"handin":"node main.ts","serve":"python3 -m http.server 8000 -d game"},"type":"module","version":"2.0.0"}
